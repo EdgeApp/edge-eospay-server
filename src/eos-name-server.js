@@ -7,6 +7,7 @@ const bodyParser = require('body-parser')
 const nano = require('nano')
 const eosjs = require('eosjs')
 const { bns } = require('biggystring')
+const { isSafeCouchId } = require('./couchId')
 const rp = require('request-promise')
 
 const CONFIG = JSON.parse(fs.readFileSync('./config/serverConfig.json', 'utf8'))
@@ -514,6 +515,10 @@ app.post(CONFIG.apiVersionPrefix + '/invoiceNotificationEvent', function (req, r
   }
 
   // console.log('invoiceEventData: ', invoiceEventData)
+
+  if (!isSafeCouchId(invoiceId)) {
+    return res.status(400).send(getErrorObject('InvalidInvoiceId', 'The notification has a missing or invalid invoice id.'))
+  }
 
   invoiceTxDb.get(invoiceId, (err, invoiceData) => {
     if (err) {
